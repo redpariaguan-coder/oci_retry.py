@@ -2,15 +2,15 @@ name: OCI ARM Retry
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 jobs:
   retry:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install oci
@@ -21,5 +21,5 @@ jobs:
           OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
           OCI_REGION: us-chicago-1
           SSH_PUBLIC_KEY: ${{ secrets.SSH_PUBLIC_KEY }}
-          OCI_AD: ${{ secrets.OCI_AD }}
+          OCI_AD: eGEN:US-CHICAGO-1-AD-1,eGEN:US-CHICAGO-1-AD-2,eGEN:US-CHICAGO-1-AD-3
         run: python oci_retry.py
