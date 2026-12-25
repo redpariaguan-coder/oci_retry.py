@@ -11,17 +11,25 @@ ssh_public_key = os.environ["SSH_PUBLIC_KEY"]
 
 ads = [a.strip() for a in os.environ["OCI_AD"].split(",") if a.strip()]
 
-config = {
+# Firmador: SIN region
+signer = oci.Signer(
+    tenancy=tenancy,
+    user=user,
+    fingerprint=fingerprint,
+    private_key_content=key_content,
+)
+
+# Config para clientes: CON region
+client_config = {
+    "region": region,
     "user": user,
     "fingerprint": fingerprint,
     "tenancy": tenancy,
-    "region": region,
     "key_content": key_content,
 }
 
-signer = oci.Signer(**config)
-compute = oci.core.ComputeClient(config, signer=signer)
-network = oci.core.VirtualNetworkClient(config, signer=signer)
+compute = oci.core.ComputeClient(client_config, signer=signer)
+network = oci.core.VirtualNetworkClient(client_config, signer=signer)
 
 subnets = network.list_subnets(compartment_id=tenancy).data
 public_subnet = next((s for s in subnets if not s.prohibit_public_ip_on_vnic), None)
